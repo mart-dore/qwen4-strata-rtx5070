@@ -1,0 +1,19 @@
+# Liste blanche : le dossier contient des dizaines de Go de modeles, de moteurs et de journaux.
+# Tout est ignore, sauf ce qui est explicitement reintegre ci-dessous.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/RESULTATS.md
+!/qwen4.cmd
+!/qwen4-ctl.ps1
+!/strata.cmd
+!/start-qwen4.ps1
+!/docs/
+!/config/
+!/tools/
+!/bench/
+/bench/*
+!/bench/bench-api.py
+!/bench/vision-test.png
+!/bench/results-api.csv
