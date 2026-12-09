@@ -1,0 +1,16 @@
+config,test,depth,pp_tps,tg_tps,gen_or_s,vram_or_answer
+strata-iq4-256k,single,921,393,42.9,300,10867
+strata-iq4-256k,single,27179,1836,55.2,300,10937
+strata-iq4-256k,single,84779,2783,63.4,300,10879
+strata-iq4-256k,parallel2,8000x2,,114.0,600,10874
+strata-iq4-256k,vision,800x500,,,4.7,"Le texte de l'image est ""FACTURE 4721 - TOTAL 389,50 EUR"" et les formes, de gauche à droite, sont un cercle rouge, un ca"
+llamacpp-iq3-256k,single,921,525,52.2,300,11529
+llamacpp-iq3-256k,single,921,894,55.9,300,11559
+llamacpp-iq3-256k,single,6850,1416,49.4,300,11603
+llamacpp-iq3-256k,single,27179,1756,45.2,300,11612
+llamacpp-iq3-256k,single,84779,1864,38.0,300,11611
+llamacpp-iq3-256k,parallel2,8000x2,,55.4,600,11614
+llamacpp-iq3-256k,vision,800x500,,,6.5,"Le texte de l'image est ""FACTURE 4721 - TOTAL 389,50 EUR"" et, de gauche à droite, on trouve un cercle rouge, un carré bl"
+strata-iq4-dflash2,single,921,520,80.6,300,10118
+strata-iq4-dflash2,parallel2,8000x2,,164.9,600,10118
+strata-iq4-dflash2,vision,800x500,,,4.0,"Le texte de l'image est ""FACTURE 4721 - TOTAL 389,50 EUR"" et les formes sont un cercle rouge, un carré bleu et un triang"
