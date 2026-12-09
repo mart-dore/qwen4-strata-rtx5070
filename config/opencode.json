@@ -1,0 +1,79 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "strata/qwen4-35b-a3b-ud-iq4_xs",
+  "compaction": {
+    "auto": true,
+    "buffer": 123048
+  },
+  "providers": {
+    "strata": {
+      "name": "Qwen4 local (Strata, port 8090)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8090/v1",
+        "apiKey": "strata-local",
+        "timeout": 1800000
+      },
+      "compatibility": {
+        "reasoningField": "reasoning_content",
+        "streamUsage": true
+      },
+      "models": {
+        "qwen4-35b-a3b-ud-iq4_xs": {
+          "modelID": "qwen4-35b-a3b-ud-iq4_xs",
+          "name": "Qwen4 35B-A3B IQ4_XS (Strata, 256K, vision, DFlash2)",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "temperature": true,
+            "reasoning": {
+              "supported": true,
+              "toggle": true,
+              "effort": ["low", "high", "xhigh"]
+            }
+          },
+          "limit": {
+            "context": 262144,
+            "input": 258048,
+            "output": 32768
+          }
+        }
+      }
+    },
+    "qwen-local": {
+      "name": "Qwen4 local (llama.cpp, port 8080)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "timeout": 1800000
+      },
+      "compatibility": {
+        "reasoningField": "reasoning_content",
+        "streamUsage": true
+      },
+      "models": {
+        "qwen4-35b-a3b": {
+          "modelID": "qwen4-35b-a3b",
+          "name": "Qwen4 35B-A3B (llama.cpp, 256K, vision)",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "temperature": true,
+            "reasoning": {
+              "supported": true,
+              "toggle": true,
+              "effort": ["low", "high", "xhigh"]
+            }
+          },
+          "limit": {
+            "context": 262144,
+            "input": 258048,
+            "output": 32768
+          }
+        }
+      }
+    }
+  }
+}
