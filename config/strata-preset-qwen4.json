@@ -23,7 +23,7 @@
   "listen": null,
   "loop": null,
   "model": "UD-IQ4_XS",
-  "model_path": "C:\\Users\\Martin\\Documents\\IA\\QWEN4\\models\\UD-IQ4_XS\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "model_path": "<repo>\\models\\UD-IQ4_XS\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
   "mtp": null,
   "name": "qwen4",
   "no_key": false,

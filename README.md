@@ -1,57 +1,61 @@
-# Qwen4-35B-A3B en local sur RTX 5070 avec Strata
+# Qwen4-35B-A3B locally on an RTX 5070 with Strata
 
-Ma configuration pour faire tourner **Qwen4-35B-A3B** (texte + vision, 256K de contexte) en local avec le moteur [Strata](https://github.com/Niko1221/Strata), et l'utiliser comme modèle de code dans [OpenCode](https://opencode.ai).
+My setup for running **Qwen4-35B-A3B** (text + vision, 256K context) locally with the [Strata](https://github.com/Niko1221/Strata) engine, and using it as a coding model in [OpenCode](https://opencode.ai).
 
 | Machine | |
 |---|---|
-| GPU | NVIDIA RTX 5070, 12 Go de VRAM (Blackwell, sm_120) |
-| CPU | AMD Ryzen 7 5800X3D (8 cœurs, AVX2) |
-| RAM | 32 Go |
+| GPU | NVIDIA RTX 5070, 12 GB VRAM (Blackwell, sm_120) |
+| CPU | AMD Ryzen 7 5800X3D (8 cores, AVX2) |
+| RAM | 32 GB |
 | OS | Windows 11 |
 
-| Réglage retenu | |
+| Chosen settings | |
 |---|---|
-| Moteur | Strata 0.2.29 (moteur `strata-q4-lite` 0.1.77, CUDA 13) |
-| Modèle | Unsloth UD-IQ4_XS |
-| Contexte | 256K tokens |
-| Vision | encodeur d'images sur le CPU |
-| Décodage spéculatif | DFlash2 (drafter RadixArk, 0,8 Go) |
-| API | compatible OpenAI, http://127.0.0.1:8090/v1 |
+| Engine | Strata 0.2.29 (`strata-q4-lite` engine 0.1.77, CUDA 13) |
+| Model | Unsloth UD-IQ4_XS |
+| Context | 256K tokens |
+| Vision | image encoder on the CPU |
+| Speculative decoding | DFlash2 (RadixArk drafter, 0.8 GB) |
+| API | OpenAI-compatible, http://127.0.0.1:8090/v1 |
 
-Résultat : 67 à 85 tokens/s en génération (jusqu'à 100 t/s sur du code), et jusqu'à 3 400 t/s en lecture de prompt à 85K tokens. C'est 40 à 100 % plus rapide que llama.cpp sur la même carte. Les mesures complètes sont dans [RESULTATS.md](RESULTATS.md).
+Result: 67 to 85 tokens/s of generation (up to 100 t/s on code), and up to 3,400 t/s of prompt reading at 85K tokens. That is 40 to 100% faster than llama.cpp on the same card. Full measurements are in [BENCHMARKS.md](BENCHMARKS.md).
 
-## Démarrage rapide
+A project built autonomously by this setup: [simlab3D](https://github.com/mart-dore/simlab3D), a browser 3D scientific sandbox.
 
-Depuis le dossier du projet, dans PowerShell :
+## Quick start
+
+From the project folder, in PowerShell:
 
 ```powershell
-.\qwen4 start     # lance Qwen4 avec Strata (preset "qwen4")
-.\qwen4 status    # état, modèle, contexte, VRAM et RAM
-.\qwen4 stop      # arrête le modèle et libère la VRAM et la RAM
+.\qwen4 start     # start Qwen4 with Strata (preset "qwen4")
+.\qwen4 status    # state, model, context, VRAM and RAM
+.\qwen4 stop      # stop the model and free VRAM and RAM
 ```
 
-Puis ouvre http://127.0.0.1:8090 pour le chat et le tableau de bord des vitesses, ou lance `opencode` dans un projet.
+Then open http://127.0.0.1:8090 for the chat and the speed dashboard, or run `opencode` in a project.
 
 ## Documentation
 
-| Guide | Contenu |
+| Guide | Contents |
 |---|---|
-| [Installation](docs/installation.md) | Installer Strata hors d'AppData, récupérer les modèles, créer le preset `qwen4` |
-| [Utilisation](docs/utilisation.md) | Les commandes `.\qwen4`, le monitoring, OpenCode, l'ancien moteur llama.cpp |
-| [Répartition GPU / RAM / SSD](docs/repartition-memoire.md) | Comment Strata place les experts du modèle, et comment garder la vitesse maximale |
-| [Dépannage](docs/depannage.md) | Preset introuvable, vitesse qui chute, piège de l'app Claude, etc. |
+| [Installation](docs/installation.md) | Install Strata outside AppData, get the models, create the `qwen4` preset |
+| [Usage](docs/usage.md) | The `.\qwen4` commands, monitoring, OpenCode, the legacy llama.cpp engine |
+| [GPU / RAM / SSD split](docs/memory-split.md) | How Strata places the model's experts, and how to keep top speed |
+| [Troubleshooting](docs/troubleshooting.md) | Missing preset, speed drops, the Claude app pitfall, etc. |
 
-## Contenu du dépôt
+## Repository contents
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `qwen4.cmd`, `qwen4-ctl.ps1` | Pilotage du modèle : start, stop, restart, status, logs, monitor |
-| `strata.cmd` | Lance la commande `strata` en gardant toute sa config dans `strata\` |
-| `start-qwen4.ps1` | Ancien lanceur llama.cpp (port 8080), gardé en secours |
-| `config/opencode.json` | Copie de ma config OpenCode (`~/.config/opencode/opencode.json`) |
-| `config/strata-preset-qwen4.json` | Copie du preset Strata `qwen4` |
-| `bench/bench-api.py` | Benchmark de n'importe quel serveur compatible OpenAI |
-| `tools/watch-and-stop.py` | Coupe le modèle quand une tâche est finie |
-| `RESULTATS.md` | Toutes les mesures de vitesse |
+| `qwen4.cmd`, `qwen4-ctl.ps1` | Model control: start, stop, restart, status, logs, monitor |
+| `strata.cmd` | Runs the `strata` command while keeping all its config inside `strata\` |
+| `start-qwen4.ps1` | Legacy llama.cpp launcher (port 8080), kept as a fallback |
+| `config/opencode.json` | Copy of my OpenCode config (`~/.config/opencode/opencode.json`) |
+| `config/strata-preset-qwen4.json` | Copy of the `qwen4` Strata preset |
+| `bench/bench-api.py` | Benchmark for any OpenAI-compatible server |
+| `tools/watch-and-stop.py` | Stops the model once a task is done |
+| `BENCHMARKS.md` | All speed measurements |
 
-Les modèles (plusieurs dizaines de Go), le moteur Strata et les journaux ne sont pas versionnés : voir [Installation](docs/installation.md) pour les récupérer.
+The models (tens of GB), the Strata engine and the logs are not versioned: see [Installation](docs/installation.md) to get them.
+
+The scripts print their console messages in French.

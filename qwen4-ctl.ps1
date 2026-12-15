@@ -1,13 +1,14 @@
-﻿# Pilotage du serveur Qwen4 : Strata (par defaut, le plus rapide) ou llama.cpp
-#   .\qwen4 start                         Strata, IQ4_XS, 256K, vision, DFlash2 (preset "qwen4") -> http://127.0.0.1:8090/v1
+﻿# Qwen4 server control: Strata (default, fastest) or llama.cpp
+#   .\qwen4 start                         Strata, IQ4_XS, 256K, vision, DFlash2 ("qwen4" preset) -> http://127.0.0.1:8090/v1
 #   .\qwen4 start -Engine llamacpp [-Model iq3|iq4] [-Ctx 128k|200k|256k] [-VisionGpu] [-Mtp]
-#                                         llama.cpp dans une fenetre a part -> http://127.0.0.1:8080/v1
-#   .\qwen4 stop                          arrete le modele, quel que soit le moteur (libere VRAM et RAM)
-#   .\qwen4 restart [...]                 redemarre (pour appliquer une nouvelle config)
-#   .\qwen4 status                        etat, contexte, VRAM, RAM, vitesses recentes
-#   .\qwen4 logs                          suit le journal en direct (Ctrl+C pour sortir)
-#   .\qwen4 monitor                       tableau de bord Strata en direct (q pour quitter)
-# Un seul moteur a la fois : la carte n'a que 12 Go, demarrer l'un arrete l'autre.
+#                                         llama.cpp in a separate window -> http://127.0.0.1:8080/v1
+#   .\qwen4 stop                          stops the model, whichever engine (frees VRAM and RAM)
+#   .\qwen4 restart [...]                 restarts (to apply a new config)
+#   .\qwen4 status                        state, context, VRAM, RAM, recent speeds
+#   .\qwen4 logs                          follows the log live (Ctrl+C to exit)
+#   .\qwen4 monitor                       live Strata dashboard (q to quit)
+# One engine at a time: the card has only 12 GB, starting one stops the other.
+# Console messages are in French.
 param(
     [Parameter(Position = 0)] [ValidateSet("start", "stop", "restart", "status", "logs", "monitor")] [string]$Action = "status",
     [ValidatePattern("^(strata|llamacpp|)$")] [string]$Engine = "",
@@ -27,7 +28,7 @@ function Get-Running {
     if (Get-Process llama-server -ErrorAction SilentlyContinue) { return "llamacpp" }
     return ""
 }
-# moteur vise : celui demande, sinon celui qui tourne, sinon Strata
+# target engine: the one requested, else the one running, else Strata
 if (-not $Engine) { $Engine = Get-Running; if (-not $Engine) { $Engine = "strata" } }
 if (-not $Port) { $Port = if ($Engine -eq "strata") { 8090 } else { 8080 } }
 $url = "http://127.0.0.1:$Port"

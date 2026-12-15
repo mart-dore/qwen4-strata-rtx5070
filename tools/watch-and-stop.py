@@ -1,6 +1,7 @@
-"""Surveille Strata : attend qu'une tache commence, puis qu'il reste inactif IDLE_S secondes, puis arrete le modele.
+"""Watches Strata: waits for a task to start, then for IDLE_S seconds of inactivity, then stops the model.
 
-Usage : python -I -u tools\\watch-and-stop.py [secondes d'inactivite, 300 par defaut]
+Usage: python -I -u tools\\watch-and-stop.py [idle seconds, 300 by default]
+Console messages are in French.
 """
 import json, os, subprocess, sys, time, urllib.request
 

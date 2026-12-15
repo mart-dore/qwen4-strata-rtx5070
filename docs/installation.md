@@ -1,56 +1,56 @@
 # Installation
 
-Ce guide reconstruit ma configuration de zéro sur Windows 11, avec une carte NVIDIA RTX série 50 (12 Go).
+This guide rebuilds my setup from scratch on Windows 11 with an NVIDIA RTX 50-series card (12 GB).
 
-## 1. Prérequis
+## 1. Requirements
 
-- Un pilote NVIDIA récent. Le moteur Strata utilise CUDA 13, que le pilote fournit : pas besoin d'installer le CUDA Toolkit.
-- Environ 60 Go libres sur un SSD : 33 Go de modèle, plus la copie que Strata prépare.
-- 32 Go de RAM au minimum. Plus il y a de RAM libre, plus le modèle va vite (voir [Répartition GPU / RAM / SSD](repartition-memoire.md)).
-- Python 3, seulement pour le benchmark et le script de surveillance.
+- A recent NVIDIA driver. The Strata engine uses CUDA 13, which the driver provides: no need to install the CUDA Toolkit.
+- About 60 GB free on an SSD: 33 GB of model, plus the copy Strata prepares.
+- At least 32 GB of RAM. The more free RAM, the faster the model (see [GPU / RAM / SSD split](memory-split.md)).
+- Python 3, only for the benchmark and the watch script.
 
-## 2. Installer Strata dans le dossier du projet
+## 2. Install Strata inside the project folder
 
-Par défaut, l'installeur de Strata s'installe dans `%LOCALAPPDATA%\Strata` et ajoute `strata` au PATH. Je l'installe plutôt dans le dossier du projet, pour que tout reste au même endroit.
+By default, the Strata installer goes into `%LOCALAPPDATA%\Strata` and adds `strata` to the PATH. I install it in the project folder instead, so everything stays in one place.
 
 ```powershell
-$env:STRATA_DATA_DIR = "$PWD\strata"   # tout Strata va dans le sous-dossier strata\
-$env:STRATA_NO_PATH = "1"              # ne modifie pas le PATH : on passe par strata.cmd
+$env:STRATA_DATA_DIR = "$PWD\strata"   # all of Strata goes into the strata\ subfolder
+$env:STRATA_NO_PATH = "1"              # leave the PATH alone: we go through strata.cmd
 irm -TimeoutSec 120 https://github.com/Niko1221/Strata/releases/latest/download/install.ps1 | iex
 ```
 
-L'installeur vérifie lui-même les sommes SHA-256 de ce qu'il télécharge. Il installe Strata Terminal dans `strata\terminal\` ; le moteur adapté à la carte (`strata-q4-lite`, variante CUDA 13) est téléchargé au premier lancement.
+The installer checks the SHA-256 sums of what it downloads. It installs Strata Terminal in `strata\terminal\`; the engine matching the card (`strata-q4-lite`, CUDA 13 build) is downloaded on first launch.
 
-Ensuite, on passe toujours par **`strata.cmd`**, jamais par `strata` seul. Ce petit script redirige les trois dossiers où Strata écrit :
+From then on, always go through **`strata.cmd`**, never through `strata` alone. This small script redirects the three folders Strata writes to:
 
 ```bat
-set "STRATA_DATA_DIR=%~dp0strata"           & rem modèles préparés, packs
-set "LOCALAPPDATA=%~dp0strata\appdata"      & rem moteur, journaux, état des lancements
-set "APPDATA=%~dp0strata\roaming"           & rem presets, profils, réglages
+set "STRATA_DATA_DIR=%~dp0strata"           & rem prepared models, packs
+set "LOCALAPPDATA=%~dp0strata\appdata"      & rem engine, logs, launch state
+set "APPDATA=%~dp0strata\roaming"           & rem presets, profiles, settings
 ```
 
-Sans lui, Strata écrit dans `%LOCALAPPDATA%` et `%APPDATA%`. Ça marche dans un terminal normal, mais pas depuis l'app Claude : voir [Dépannage](depannage.md#le-preset-qwen4-est-introuvable).
+Without it, Strata writes to `%LOCALAPPDATA%` and `%APPDATA%`. That works in a normal terminal, but not from the Claude app: see [Troubleshooting](troubleshooting.md#the-qwen4-preset-cannot-be-found).
 
-## 3. Récupérer les modèles
+## 3. Get the models
 
-Dans `models\UD-IQ4_XS\` :
+In `models\UD-IQ4_XS\`:
 
-| Fichier | Taille | Rôle |
+| File | Size | Role |
 |---|---|---|
-| `Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf` | 20,5 Go | Le modèle (poids et experts) |
-| `Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf` | 11,5 Go | La table n-gram (PLE), lue directement dans le fichier |
-| `mmproj-BF16.gguf` | ~0,9 Go | L'encodeur d'images |
+| `Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf` | 20.5 GB | The model (weights and experts) |
+| `Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf` | 11.5 GB | The n-gram table (PLE), read directly from the file |
+| `mmproj-BF16.gguf` | ~0.9 GB | The image encoder |
 
-Ils viennent du dépôt Hugging Face d'Unsloth pour Qwen4-35B-A3B (quant UD-IQ4_XS).
+They come from Unsloth's Hugging Face repository for Qwen4-35B-A3B (UD-IQ4_XS quant).
 
-Strata prépare ensuite lui-même, au premier lancement :
-- `models\qwen4-35b-a3b\prepared\UD-IQ4_XS\` : une copie réorganisée du modèle et le classement des experts (`expert-profile-40x256.bin`) ;
-- `packs\qwen4-35b-a3b-ud-iq4_xs\` : les experts dans le format du moteur ;
-- `dflash2\` : le drafter DFlash2 (0,8 Go, téléchargé automatiquement).
+Strata then prepares on its own, on first launch:
+- `models\qwen4-35b-a3b\prepared\UD-IQ4_XS\`: a reorganized copy of the model and the expert ranking (`expert-profile-40x256.bin`);
+- `packs\qwen4-35b-a3b-ud-iq4_xs\`: the experts in the engine's format;
+- `dflash2\`: the DFlash2 drafter (0.8 GB, downloaded automatically).
 
-## 4. Créer le preset `qwen4`
+## 4. Create the `qwen4` preset
 
-Une seule fois, on lance Strata avec tous les choix et on les enregistre sous le nom `qwen4` :
+Once, launch Strata with all the choices and save them under the name `qwen4`:
 
 ```powershell
 .\strata.cmd launch --family qwen4-35b-a3b --model ud-iq4_xs `
@@ -59,32 +59,32 @@ Une seule fois, on lance Strata avec tous les choix et on les enregistre sous le
   --save-preset qwen4 --no-tui --yes
 ```
 
-| Option | Pourquoi |
+| Option | Why |
 |---|---|
-| `--context 256k` | Contexte maximal. Le cache KV est « streamé » : seules 16K cellules restent en VRAM, le reste en RAM. Le contexte ne coûte donc presque pas de VRAM. |
-| `--vision cpu` | L'encodeur d'images tourne sur le CPU (4 s par image). Ça laisse environ 1 Go de VRAM de plus pour les experts. |
-| `--drafting dflash2` | Décodage spéculatif DFlash2 : 20 à 50 % plus rapide que le MTP par défaut sur du code. |
-| `--port 8090` | Laisse le port 8080 à llama.cpp. |
+| `--context 256k` | Maximum context. The KV cache is "streamed": only 16K cells stay in VRAM, the rest in RAM. Context therefore costs almost no VRAM. |
+| `--vision cpu` | The image encoder runs on the CPU (4 s per image). That leaves about 1 GB more VRAM for experts. |
+| `--drafting dflash2` | DFlash2 speculative decoding: 20 to 50% faster than the default MTP on code. |
+| `--port 8090` | Leaves port 8080 to llama.cpp. |
 
-Si un preset du même nom existe déjà avec d'autres choix, ajoute `--restart` pour qu'il soit remplacé.
+If a preset with the same name already exists with other choices, add `--restart` so it gets replaced.
 
-Ma version du preset est dans [`config/strata-preset-qwen4.json`](../config/strata-preset-qwen4.json). Strata le range dans `strata\roaming\Strata\launch-presets\qwen4.json`.
+My version of the preset is in [`config/strata-preset-qwen4.json`](../config/strata-preset-qwen4.json), with `<repo>` standing for the project folder. Strata stores it in `strata\roaming\Strata\launch-presets\qwen4.json`.
 
-## 5. Vérifier
+## 5. Check
 
 ```powershell
 .\qwen4 start
 .\qwen4 status
-.\strata.cmd connect opencode --check   # vérifie qu'OpenCode peut lui parler (prompt et appel d'outil)
+.\strata.cmd connect opencode --check   # checks that OpenCode can talk to it (prompt and tool call)
 ```
 
-`status` doit afficher `EN LIGNE (strata)`, le modèle `qwen4-35b-a3b-ud-iq4_xs`, un contexte de 262 144 tokens et `images : True`.
+`status` must show `EN LIGNE (strata)`, the model `qwen4-35b-a3b-ud-iq4_xs`, a context of 262,144 tokens and `images : True`.
 
-## 6. Configurer OpenCode
+## 6. Configure OpenCode
 
-Copie [`config/opencode.json`](../config/opencode.json) dans `%USERPROFILE%\.config\opencode\opencode.json`. Il déclare deux fournisseurs :
+Copy [`config/opencode.json`](../config/opencode.json) to `%USERPROFILE%\.config\opencode\opencode.json`. It declares two providers:
 
-- `strata` (par défaut) : Strata sur le port 8090. La clé `strata-local` est une valeur factice : le serveur n'écoute qu'en local.
-- `qwen-local` : l'ancien llama.cpp sur le port 8080.
+- `strata` (default): Strata on port 8090. The `strata-local` key is a dummy value: the server only listens locally.
+- `qwen-local`: the legacy llama.cpp on port 8080.
 
-La compaction automatique se déclenche à environ 135K tokens (`buffer` de 123 048 tokens), pour garder de la marge dans les 256K.
+Automatic compaction kicks in at about 135K tokens (`buffer` of 123,048 tokens), to keep headroom within the 256K.
